@@ -1,0 +1,1 @@
+"""Isolated Worker Process Entrypoint."""

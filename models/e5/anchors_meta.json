@@ -1,0 +1,557 @@
+{
+  "model_id": "dragonkue/multilingual-e5-small-ko-v2",
+  "quantization_type": "QUInt8_Dynamic",
+  "model_sha256": "c59d60a08982b8a6dcb91971f27e966babaf684b289cf4d487b482fef9032eae",
+  "query_prefix": "query: ",
+  "passage_prefix": "passage: ",
+  "dim": 384,
+  "num_anchors": 78,
+  "entries": [
+    {
+      "index": 0,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "POS",
+      "text_hash": "393f015f2134"
+    },
+    {
+      "index": 1,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "POS",
+      "text_hash": "0a5f49c236db"
+    },
+    {
+      "index": 2,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "POS",
+      "text_hash": "88c626b684a7"
+    },
+    {
+      "index": 3,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "POS",
+      "text_hash": "8c9b5558841f"
+    },
+    {
+      "index": 4,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "POS",
+      "text_hash": "77025dee48c9"
+    },
+    {
+      "index": 5,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "NEG",
+      "text_hash": "4fcded8999d8"
+    },
+    {
+      "index": 6,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "NEG",
+      "text_hash": "f090df1a1327"
+    },
+    {
+      "index": 7,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "NEG",
+      "text_hash": "65d958af10a3"
+    },
+    {
+      "index": 8,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "NEG",
+      "text_hash": "378f0d32ef6d"
+    },
+    {
+      "index": 9,
+      "track": "TRACK_A",
+      "entity_type": "BANK_ACCOUNT",
+      "polarity": "NEG",
+      "text_hash": "97f53fbc0491"
+    },
+    {
+      "index": 10,
+      "track": "TRACK_A",
+      "entity_type": "BIZ_NUM",
+      "polarity": "POS",
+      "text_hash": "b6b0995a5b1e"
+    },
+    {
+      "index": 11,
+      "track": "TRACK_A",
+      "entity_type": "BIZ_NUM",
+      "polarity": "POS",
+      "text_hash": "1f4ce1230b02"
+    },
+    {
+      "index": 12,
+      "track": "TRACK_A",
+      "entity_type": "BIZ_NUM",
+      "polarity": "POS",
+      "text_hash": "59ec5cca120c"
+    },
+    {
+      "index": 13,
+      "track": "TRACK_A",
+      "entity_type": "BIZ_NUM",
+      "polarity": "NEG",
+      "text_hash": "9ebe42b9f66c"
+    },
+    {
+      "index": 14,
+      "track": "TRACK_A",
+      "entity_type": "BIZ_NUM",
+      "polarity": "NEG",
+      "text_hash": "bf169bd89268"
+    },
+    {
+      "index": 15,
+      "track": "TRACK_A",
+      "entity_type": "BIZ_NUM",
+      "polarity": "NEG",
+      "text_hash": "31c4000c22ce"
+    },
+    {
+      "index": 16,
+      "track": "TRACK_A",
+      "entity_type": "CORP_NUM",
+      "polarity": "POS",
+      "text_hash": "8fb9105ee44d"
+    },
+    {
+      "index": 17,
+      "track": "TRACK_A",
+      "entity_type": "CORP_NUM",
+      "polarity": "POS",
+      "text_hash": "af9252d406ef"
+    },
+    {
+      "index": 18,
+      "track": "TRACK_A",
+      "entity_type": "CORP_NUM",
+      "polarity": "NEG",
+      "text_hash": "af680ed49b4d"
+    },
+    {
+      "index": 19,
+      "track": "TRACK_A",
+      "entity_type": "CORP_NUM",
+      "polarity": "NEG",
+      "text_hash": "7801b91049a3"
+    },
+    {
+      "index": 20,
+      "track": "TRACK_A",
+      "entity_type": "PHONE",
+      "polarity": "POS",
+      "text_hash": "9130b75ae197"
+    },
+    {
+      "index": 21,
+      "track": "TRACK_A",
+      "entity_type": "PHONE",
+      "polarity": "POS",
+      "text_hash": "016af0b877df"
+    },
+    {
+      "index": 22,
+      "track": "TRACK_A",
+      "entity_type": "PHONE",
+      "polarity": "POS",
+      "text_hash": "0e1eeae39c1e"
+    },
+    {
+      "index": 23,
+      "track": "TRACK_A",
+      "entity_type": "PHONE",
+      "polarity": "NEG",
+      "text_hash": "c2d75cc3f9be"
+    },
+    {
+      "index": 24,
+      "track": "TRACK_A",
+      "entity_type": "PHONE",
+      "polarity": "NEG",
+      "text_hash": "1b607d6cc56a"
+    },
+    {
+      "index": 25,
+      "track": "TRACK_A",
+      "entity_type": "EMAIL",
+      "polarity": "POS",
+      "text_hash": "acb604c98f34"
+    },
+    {
+      "index": 26,
+      "track": "TRACK_A",
+      "entity_type": "EMAIL",
+      "polarity": "POS",
+      "text_hash": "92353a842047"
+    },
+    {
+      "index": 27,
+      "track": "TRACK_A",
+      "entity_type": "EMAIL",
+      "polarity": "POS",
+      "text_hash": "8229775347c0"
+    },
+    {
+      "index": 28,
+      "track": "TRACK_A",
+      "entity_type": "EMAIL",
+      "polarity": "NEG",
+      "text_hash": "8fd76822f2b1"
+    },
+    {
+      "index": 29,
+      "track": "TRACK_A",
+      "entity_type": "EMAIL",
+      "polarity": "NEG",
+      "text_hash": "939f98a1a4b1"
+    },
+    {
+      "index": 30,
+      "track": "TRACK_A",
+      "entity_type": "EMAIL",
+      "polarity": "NEG",
+      "text_hash": "ec8074746044"
+    },
+    {
+      "index": 31,
+      "track": "TRACK_A",
+      "entity_type": "USER_ID",
+      "polarity": "POS",
+      "text_hash": "f0a212c04bbd"
+    },
+    {
+      "index": 32,
+      "track": "TRACK_A",
+      "entity_type": "USER_ID",
+      "polarity": "POS",
+      "text_hash": "3eb1291c362d"
+    },
+    {
+      "index": 33,
+      "track": "TRACK_A",
+      "entity_type": "USER_ID",
+      "polarity": "POS",
+      "text_hash": "0e8b25613c6a"
+    },
+    {
+      "index": 34,
+      "track": "TRACK_A",
+      "entity_type": "USER_ID",
+      "polarity": "NEG",
+      "text_hash": "2c07f3a3c97a"
+    },
+    {
+      "index": 35,
+      "track": "TRACK_A",
+      "entity_type": "USER_ID",
+      "polarity": "NEG",
+      "text_hash": "037fc8838ea1"
+    },
+    {
+      "index": 36,
+      "track": "TRACK_A",
+      "entity_type": "IP_MAC",
+      "polarity": "POS",
+      "text_hash": "650002641beb"
+    },
+    {
+      "index": 37,
+      "track": "TRACK_A",
+      "entity_type": "IP_MAC",
+      "polarity": "POS",
+      "text_hash": "35ca8f7d199f"
+    },
+    {
+      "index": 38,
+      "track": "TRACK_A",
+      "entity_type": "IP_MAC",
+      "polarity": "NEG",
+      "text_hash": "908bbb568136"
+    },
+    {
+      "index": 39,
+      "track": "TRACK_A",
+      "entity_type": "IP_MAC",
+      "polarity": "NEG",
+      "text_hash": "3e41ed34b918"
+    },
+    {
+      "index": 40,
+      "track": "TRACK_A",
+      "entity_type": "ORG",
+      "polarity": "POS",
+      "text_hash": "41037d49f1dd"
+    },
+    {
+      "index": 41,
+      "track": "TRACK_A",
+      "entity_type": "ORG",
+      "polarity": "POS",
+      "text_hash": "86d9901142e1"
+    },
+    {
+      "index": 42,
+      "track": "TRACK_A",
+      "entity_type": "ORG",
+      "polarity": "NEG",
+      "text_hash": "ec47f5d75c3f"
+    },
+    {
+      "index": 43,
+      "track": "TRACK_A",
+      "entity_type": "ORG",
+      "polarity": "NEG",
+      "text_hash": "1ad6aa77d7e0"
+    },
+    {
+      "index": 44,
+      "track": "TRACK_A",
+      "entity_type": "TITLE",
+      "polarity": "POS",
+      "text_hash": "fc18bee1676d"
+    },
+    {
+      "index": 45,
+      "track": "TRACK_A",
+      "entity_type": "TITLE",
+      "polarity": "POS",
+      "text_hash": "cd0656d3ba53"
+    },
+    {
+      "index": 46,
+      "track": "TRACK_A",
+      "entity_type": "TITLE",
+      "polarity": "NEG",
+      "text_hash": "2a0c527c6a1c"
+    },
+    {
+      "index": 47,
+      "track": "TRACK_A",
+      "entity_type": "TITLE",
+      "polarity": "NEG",
+      "text_hash": "66f83cea6ede"
+    },
+    {
+      "index": 48,
+      "track": "TRACK_A",
+      "entity_type": "DEFAULT_TIER2",
+      "polarity": "POS",
+      "text_hash": "ec30d8bdbf4b"
+    },
+    {
+      "index": 49,
+      "track": "TRACK_A",
+      "entity_type": "DEFAULT_TIER2",
+      "polarity": "POS",
+      "text_hash": "aa0c209ae7f1"
+    },
+    {
+      "index": 50,
+      "track": "TRACK_A",
+      "entity_type": "DEFAULT_TIER2",
+      "polarity": "POS",
+      "text_hash": "786c53dc1501"
+    },
+    {
+      "index": 51,
+      "track": "TRACK_A",
+      "entity_type": "DEFAULT_TIER2",
+      "polarity": "NEG",
+      "text_hash": "a2afd7382467"
+    },
+    {
+      "index": 52,
+      "track": "TRACK_A",
+      "entity_type": "DEFAULT_TIER2",
+      "polarity": "NEG",
+      "text_hash": "416e0d21e6a8"
+    },
+    {
+      "index": 53,
+      "track": "TRACK_A",
+      "entity_type": "DEFAULT_TIER2",
+      "polarity": "NEG",
+      "text_hash": "6b4274d7c66b"
+    },
+    {
+      "index": 54,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_HEALTH",
+      "polarity": "POS",
+      "text_hash": "9f106f1d6793"
+    },
+    {
+      "index": 55,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_HEALTH",
+      "polarity": "POS",
+      "text_hash": "d37715658ae4"
+    },
+    {
+      "index": 56,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_HEALTH",
+      "polarity": "POS",
+      "text_hash": "f89d48cf7501"
+    },
+    {
+      "index": 57,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_HEALTH",
+      "polarity": "POS",
+      "text_hash": "2374ade31672"
+    },
+    {
+      "index": 58,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_FINANCE",
+      "polarity": "POS",
+      "text_hash": "b66cb375f506"
+    },
+    {
+      "index": 59,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_FINANCE",
+      "polarity": "POS",
+      "text_hash": "59f3d90ee3e6"
+    },
+    {
+      "index": 60,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_FINANCE",
+      "polarity": "POS",
+      "text_hash": "7725075e46b3"
+    },
+    {
+      "index": 61,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_HR",
+      "polarity": "POS",
+      "text_hash": "7144f209541c"
+    },
+    {
+      "index": 62,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_HR",
+      "polarity": "POS",
+      "text_hash": "aa73c5e5ba1e"
+    },
+    {
+      "index": 63,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_HR",
+      "polarity": "POS",
+      "text_hash": "6549ad63e187"
+    },
+    {
+      "index": 64,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_BELIEF",
+      "polarity": "POS",
+      "text_hash": "6a7eda8f2f55"
+    },
+    {
+      "index": 65,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_BELIEF",
+      "polarity": "POS",
+      "text_hash": "2eec90259f5b"
+    },
+    {
+      "index": 66,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_BELIEF",
+      "polarity": "POS",
+      "text_hash": "961b58b07f89"
+    },
+    {
+      "index": 67,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_LEGAL",
+      "polarity": "POS",
+      "text_hash": "6fb9841ec168"
+    },
+    {
+      "index": 68,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_LEGAL",
+      "polarity": "POS",
+      "text_hash": "5b041ea5429c"
+    },
+    {
+      "index": 69,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_LEGAL",
+      "polarity": "POS",
+      "text_hash": "b87f7441a4fc"
+    },
+    {
+      "index": 70,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_PHYSICAL",
+      "polarity": "POS",
+      "text_hash": "06a3703b5efe"
+    },
+    {
+      "index": 71,
+      "track": "TRACK_B",
+      "entity_type": "SENSITIVE_PHYSICAL",
+      "polarity": "POS",
+      "text_hash": "117a694267d6"
+    },
+    {
+      "index": 72,
+      "track": "TRACK_B",
+      "entity_type": "GENERAL_NON_PII",
+      "polarity": "NEG",
+      "text_hash": "79524dd895a5"
+    },
+    {
+      "index": 73,
+      "track": "TRACK_B",
+      "entity_type": "GENERAL_NON_PII",
+      "polarity": "NEG",
+      "text_hash": "824c24105aa4"
+    },
+    {
+      "index": 74,
+      "track": "TRACK_B",
+      "entity_type": "GENERAL_NON_PII",
+      "polarity": "NEG",
+      "text_hash": "64f335d35ddd"
+    },
+    {
+      "index": 75,
+      "track": "TRACK_B",
+      "entity_type": "GENERAL_NON_PII",
+      "polarity": "NEG",
+      "text_hash": "221e3ccb1bf1"
+    },
+    {
+      "index": 76,
+      "track": "TRACK_B",
+      "entity_type": "GENERAL_NON_PII",
+      "polarity": "NEG",
+      "text_hash": "a8b57a0029ba"
+    },
+    {
+      "index": 77,
+      "track": "TRACK_B",
+      "entity_type": "GENERAL_NON_PII",
+      "polarity": "NEG",
+      "text_hash": "07137644d258"
+    }
+  ]
+}

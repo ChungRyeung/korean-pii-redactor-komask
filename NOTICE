@@ -1,0 +1,39 @@
+KoMask (korean-pii-redactor-komask) — Offline CPU-Only Korean PII Detection & Irreversible Redaction Engine
+Copyright (c) 2026 ChungRyeung (https://github.com/ChungRyeung/korean-pii-redactor-komask)
+Licensed under the Apache License, Version 2.0.
+
+REQUIRED ATTRIBUTION NOTICE (Apache License 2.0, Section 4(c)-(d)):
+Any redistribution or derivative work based on KoMask (code or fine-tuned model weights)
+MUST retain this NOTICE file and clearly attribute ChungRyeung (KoMask):
+- GitHub: https://github.com/ChungRyeung/korean-pii-redactor-komask
+- Hugging Face (NER): https://huggingface.co/chungryeung/korean-pii-koelectra-small-ner-komask
+- Hugging Face (Vision): https://huggingface.co/chungryeung/korean-pii-dfine-n-vision-komask
+
+This project builds upon and integrates the following permissive open-source models and libraries:
+
+1. KoELECTRA-v3 (Apache-2.0) — Jangwon Park
+   - monologg/koelectra-small-v3-discriminator
+   - monologg/koelectra-base-v3-discriminator (distillation teacher)
+   - https://github.com/monologg/KoELECTRA
+
+2. D-FINE-N (Apache-2.0) — Peng et al., USTC
+   - ustc-community/dfine-nano-coco
+   - https://github.com/Peterande/D-FINE
+   - Paper: D-FINE: Redefine Regression Task in DETRs as Fine-grained Distribution Refinement (arXiv:2410.13842)
+
+3. multilingual-e5-small-ko-v2 (Apache-2.0) — dragonkue
+   - https://huggingface.co/dragonkue/multilingual-e5-small-ko-v2
+
+4. RapidOCR / PP-OCRv5_mobile Korean (Apache-2.0) — RapidAI / PaddleOCR
+   - https://github.com/RapidAI/RapidOCR
+
+5. OpenCV YuNet Face Detector (MIT) — OpenCV Zoo
+   - https://github.com/opencv/opencv_zoo
+
+6. zxing-cpp (Apache-2.0) — QR / Barcode decoder
+   - https://github.com/zxing-cpp/zxing-cpp
+
+7. Core Runtime Libraries (Permissive Only — Zero AGPL/GPL/CC-BY-SA/NC)
+   - ONNX Runtime (MIT), Hugging Face tokenizers (Apache-2.0), OpenCV (Apache-2.0),
+     pypdfium2 (Apache-2.0 / BSD-3-Clause), pikepdf (MPL-2.0), Pillow (MIT-CMU),
+     cryptography (Apache-2.0 / BSD-3-Clause), Pydantic (MIT), NumPy (BSD-3-Clause).

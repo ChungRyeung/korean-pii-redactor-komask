@@ -1,0 +1,15 @@
+# LocalPII v1.2 Deploy Runtime Dependencies (Python 3.12, CPU-Only, 100% Permissive)
+# Strictly NO torch, NO onnxruntime-gpu, NO onnxruntime-directml, NO AGPL/GPL/CC-BY-SA/NC
+onnxruntime>=1.19.0,<2.0.0
+tokenizers>=0.20.0
+numpy>=1.26.0,<3.0.0
+pydantic>=2.7.0,<3.0.0
+PyYAML>=6.0.1
+cryptography>=43.0.0
+pypdfium2>=4.30.0
+pikepdf>=9.0.0
+Pillow>=10.4.0
+opencv-python-headless>=4.10.0
+rapidocr>=3.0.0,<4.0.0
+zxing-cpp>=2.2.0
+psutil>=6.0.0

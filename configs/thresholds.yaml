@@ -1,0 +1,59 @@
+# LocalPII v1.2 Simplified Global/Group Thresholds (Rev.2)
+# Starts with 2~6 global/group thresholds rather than 48 per-entity parameters.
+# Calibrate individual entity overrides ONLY after Phase 1 baseline measurement.
+version: "1.2.2"
+
+dual_anchor:
+  default:
+    tau_pos: 0.72
+    tau_neg: 0.72
+    margin: 0.06
+  # Group overrides (optional)
+  groups:
+    FINANCIAL:
+      entities: ["BANK_ACCOUNT", "BIZ_NUM", "CORP_NUM"]
+      tau_pos: 0.72
+      tau_neg: 0.72
+      margin: 0.06
+    IDENTITY:
+      entities: ["PERSON", "DOB", "EMP_STU_ID", "USER_ID", "ORG", "TITLE"]
+      tau_pos: 0.72
+      tau_neg: 0.73
+      margin: 0.06
+    CONTACT_LOC:
+      entities: ["PHONE", "EMAIL", "ADDRESS", "VEHICLE_NO", "IP_MAC"]
+      tau_pos: 0.72
+      tau_neg: 0.72
+      margin: 0.06
+  overrides: {}
+
+classifier:
+  default:
+    tau_pos: 0.70
+    tau_neg: 0.75
+    margin: 0.15
+  overrides: {}
+
+track_b:
+  tau_pos: 0.60
+  tau_neg: 0.75
+  margin: 0.08
+  min_chars: 12
+  max_length: 128
+
+vision:
+  yunet_score_threshold: 0.65
+  yunet_nms_threshold: 0.30
+  yunet_tile_overlap: 0.15
+  ocr_min_avg_score_for_no_rotate: 0.78
+  ocr_min_chars_for_no_rotate: 8
+  dfine_thresholds:
+    STAMP: 0.48
+    SIGNATURE: 0.48
+    ID_CARD: 0.50
+    LICENSE_PLATE: 0.45
+  dfine_enabled_classes:
+    - "STAMP"
+    - "SIGNATURE"
+    - "ID_CARD"
+    - "LICENSE_PLATE"

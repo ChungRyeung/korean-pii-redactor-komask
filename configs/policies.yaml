@@ -1,0 +1,87 @@
+# LocalPII v1.2 PII Classification & Policy Profiles
+version: "1.2.2"
+
+profiles:
+  STANDARD:
+    redact_partial_masked: true
+    redact_all_barcodes: false          # false: decode -> NLP check; decode fail -> REVIEW
+    org_standalone_action: "REVIEW"
+    title_standalone_action: "REVIEW"
+    track_b_action: "REVIEW"
+    pdf_mode: "HYBRID"                  # HYBRID | HIGH_SECURITY
+    v6_mode: "ADAPTIVE"                 # ADAPTIVE | FULL
+    image_lossless: true
+    padding_px: 6
+  STRICT:
+    redact_partial_masked: true
+    redact_all_barcodes: true
+    org_standalone_action: "REDACT"
+    title_standalone_action: "REDACT"
+    track_b_action: "REDACT"
+    pdf_mode: "HIGH_SECURITY"
+    v6_mode: "FULL"
+    image_lossless: true
+    padding_px: 8
+
+entity_tiers:
+  # Tier-1: High-risk deterministic (5) - NEVER eligible_for_ignore
+  RRN: "TIER_1"
+  FGN: "TIER_1"
+  PASSPORT: "TIER_1"
+  DRIVER_LICENSE: "TIER_1"
+  CREDIT_CARD: "TIER_1"
+  # Tier-2: Context-dependent (14)
+  PERSON: "TIER_2"
+  PHONE: "TIER_2"
+  EMAIL: "TIER_2"
+  ADDRESS: "TIER_2"
+  BANK_ACCOUNT: "TIER_2"
+  BIZ_NUM: "TIER_2"
+  CORP_NUM: "TIER_2"
+  VEHICLE_NO: "TIER_2"
+  DOB: "TIER_2"
+  ORG: "TIER_2"
+  TITLE: "TIER_2"
+  EMP_STU_ID: "TIER_2"
+  USER_ID: "TIER_2"
+  IP_MAC: "TIER_2"
+  # Tier-3: Narrative sensitive sentences (6)
+  SENSITIVE_HEALTH: "TIER_3"
+  SENSITIVE_FINANCE: "TIER_3"
+  SENSITIVE_HR: "TIER_3"
+  SENSITIVE_BELIEF: "TIER_3"
+  SENSITIVE_LEGAL: "TIER_3"
+  SENSITIVE_PHYSICAL: "TIER_3"
+  # Visual PII (6)
+  FACE: "VISUAL"
+  LICENSE_PLATE: "VISUAL"
+  ID_CARD: "VISUAL"
+  STAMP: "VISUAL"
+  SIGNATURE: "VISUAL"
+  QR_BARCODE: "VISUAL"
+
+# Intra-Tier-2 priority (higher wins on identical/overlapping offsets)
+tier2_priority:
+  PHONE: 100
+  BIZ_NUM: 95
+  CORP_NUM: 95
+  VEHICLE_NO: 90
+  EMAIL: 90
+  DOB: 85
+  IP_MAC: 85
+  EMP_STU_ID: 80
+  USER_ID: 80
+  ADDRESS: 75
+  PERSON: 70
+  BANK_ACCOUNT_SEP: 60
+  BANK_ACCOUNT: 50
+  ORG: 40
+  TITLE: 35
+
+detector_priority:
+  REGEX_CHECKSUM: 100
+  REGEX: 90
+  NER: 80
+  DICTIONARY: 60
+  SEMANTIC_TRACK_B: 50
+  VISION: 95

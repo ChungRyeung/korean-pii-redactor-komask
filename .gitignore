@@ -1,0 +1,36 @@
+# Virtual environments
+venv_deploy/
+venv_train/
+.venv/
+
+# Python caches & IDE
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.vscode/
+.idea/
+
+# Private signing keys, secrets & staged binary models (re-generated via scripts/stage_models.py)
+*.pem
+*.key
+.env
+models/dev_private_key.pem
+models/public_key.pem
+models/manifest.json
+models/manifest.sig
+models/**/*.onnx
+models/**/*.npy
+models/**/tokenizer.json
+
+# Ephemeral, benchmark & SBOM artifacts
+.localpii_ephemeral/
+tests/_benchmark_work/
+tests/_perf_probe/
+packaging/sbom_licenses.json
+
+# Generated clean-room datasets, training checkpoints & release bundles
+datasets/
+training/base_models/
+training/checkpoints/
+training/onnx_compare/
+release/

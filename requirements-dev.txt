@@ -1,0 +1,4 @@
+# LocalPII v1.2 Dev / Verification / Benchmark Dependencies (Permissive Only)
+pytest>=8.0.0
+pip-licenses>=5.0.0
+reportlab>=4.2.0

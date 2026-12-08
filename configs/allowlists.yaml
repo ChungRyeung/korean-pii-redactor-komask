@@ -1,0 +1,42 @@
+# LocalPII v1.2 Strict Allowlists (PDF Page Keys & ZIP Container Limits)
+version: "1.2.2"
+
+pdf:
+  # Allowed page dictionary keys when copying clean (non-PII) pages in HYBRID mode
+  allowed_page_keys:
+    - "/Type"
+    - "/Parent"
+    - "/MediaBox"
+    - "/CropBox"
+    - "/Rotate"
+    - "/Resources"
+    - "/Contents"
+    - "/UserUnit"
+  # Root/Catalog forbidden or auto-escalate keys
+  escalate_catalog_keys:
+    - "/OCProperties"
+    - "/AcroForm"
+    - "/XFA"
+    - "/JavaScript"
+    - "/JS"
+    - "/OpenAction"
+    - "/AA"
+    - "/EmbeddedFiles"
+    - "/RichMedia"
+    - "/StructTreeRoot"
+    - "/Names"
+  max_pages: 500
+  text_dpi: 250
+  high_sec_text_dpi: 250
+  scan_max_dpi: 200
+
+image:
+  max_pixels: 80000000          # 80 MP Decompression Bomb cap
+  allowed_extensions: [".jpg", ".jpeg", ".png", ".tif", ".tiff"]
+
+zip:
+  max_uncompressed_bytes: 209715200   # 200 MB
+  max_compression_ratio: 100.0
+  max_entries: 5000
+  reject_duplicate_entries: true
+  reject_external_rels: true

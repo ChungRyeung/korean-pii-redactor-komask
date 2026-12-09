@@ -23,18 +23,14 @@ from tokenizers import Tokenizer
 from core.security.cpu_guard import create_cpu_session_options, verify_ort_cpu_only
 from detectors.ner.labels import ID2LABEL, TIER1_SET
 
-# Conservative trailing Korean particles occasionally attached to NER spans
+# Trailing Korean particles (formal & colloquial) occasionally attached to NER spans
 _LONG_JOSA_RE = re.compile(
-    r"(?:입니다|이에요|예요|에게서|에게|께서|에서|으로|로부터|부터|까지|처럼|보다|이랑|하고)$"
+    r"(?:한테서|한테는|한테도|한테|에게서|에게는|에게도|에게|께서|에서|으로|로부터|부터|까지|처럼|보다|이랑은|이랑도|이랑|랑은|랑도|하고|보고|더러|조차|마저|밖에|같이|만큼|입니다|이에요|예요|이야|이라서|이라고|이라는|이라며|이나|이든|이든지|이죠|이네|이구나|이군요|이네요|이잖아|이거든요)$"
 )
-_SHORT_JOSA_RE = re.compile(r"(?:은|는|이|가|을|를|의|와|과|도|만|로)$")
+_SHORT_JOSA_RE = re.compile(r"(?:은|는|이|가|을|를|의|와|과|도|만|로|랑|께|야|아|나|든|죠|네)$")
 _COMPOUND_SURNAMES = ("남궁", "선우", "제갈", "황보", "사공", "독고", "서문")
 _PUNCT_STRIP = " ,.;:{}<>\"'·•"
 
-# Valid Hangul continuation prefixes allowed immediately after a Korean PERSON span
-_VALID_PERSON_FOLLOW_RE = re.compile(
-    r"^(?:입니다|이에요|예요|이며|이고|이나|이라|이란|이면|이므로|이어서|이었다|이었던|인가|인지|에게서|에게|께서|에서|으로|로부터|부터|까지|처럼|보다|이랑|하고|님|씨|군|양|과장|팀장|부장|차장|대리|주임|사원|이사|상무|전무|부사장|사장|대표|교수|박사|원장|소장|선생|실장|본부장|센터장|국장|계장|주무관|사무관|프로|매니저|책임|선임|수석|은|는|이|가|을|를|의|와|과|도|만|로|인)(?![가-힣])"
-)
 _PUBLIC_EMAIL_PREFIXES = ("noreply@", "no-reply@", "support@", "info@", "admin@", "help@", "webmaster@", "contact@", "privacy@")
 _GENERIC_USERID_STOPWORDS = {"login", "user", "userid", "admin", "id", "email", "mail", "password", "pass", "pw", "name", "account", "log"}
 _VEH_HANGUL_RE = re.compile(r"[가-힣]")
@@ -75,13 +71,9 @@ def _passes_structural_sanity(etype: str, span_txt: str, full_text: str, s: int,
         if len(span_txt) < 3:
             return False
     elif etype == "PERSON":
-        # Reject mid-compound Hangul fragments (e.g., '다온' inside '다온에너지솔루션')
+        # Reject mid-word Hangul suffix splits only (never drop names followed by particles/honorifics)
         if s > 0 and "가" <= full_text[s - 1] <= "힣":
             return False
-        if e < len(full_text) and "가" <= full_text[e] <= "힣":
-            tail = full_text[e: e + 6]
-            if not _VALID_PERSON_FOLLOW_RE.match(tail):
-                return False
     return True
 
 
@@ -271,9 +263,31 @@ class KoElectraONNXNER:
 
         flush()
 
-        # Post-processing: trim punctuation & safe trailing Korean particles
+        # Merge contiguous PERSON + ORG inside a single Hangul compound word
+        # (e.g. '다온' [PERSON] + '에너지솔루션' [ORG] -> '다온에너지솔루션' [ORG])
+        merged_raw_spans: list[tuple[str, int, int, list[float]]] = []
+        idx = 0
+        while idx < len(raw_spans):
+            et, s, e, confs = raw_spans[idx]
+            if (
+                et == "PERSON"
+                and idx + 1 < len(raw_spans)
+                and raw_spans[idx + 1][0] == "ORG"
+                and raw_spans[idx + 1][1] == e
+                and e > s
+                and "가" <= normalized_text[e - 1] <= "힣"
+                and "가" <= normalized_text[e] <= "힣"
+            ):
+                _, _ns, ne, nconfs = raw_spans[idx + 1]
+                merged_raw_spans.append(("ORG", s, ne, confs + nconfs))
+                idx += 2
+                continue
+            merged_raw_spans.append((et, s, e, confs))
+            idx += 1
+
+        # Post-processing: trim punctuation & trailing Korean particles (never discard valid names)
         results: list[NERMatch] = []
-        for etype, s, e, confs in raw_spans:
+        for etype, s, e, confs in merged_raw_spans:
             mean_conf = float(sum(confs) / max(1, len(confs)))
             if mean_conf < self.min_confidence:
                 continue

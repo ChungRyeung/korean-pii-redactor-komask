@@ -16,6 +16,7 @@ import pickle
 import subprocess
 import sys
 import time
+import warnings
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import datetime
@@ -101,6 +102,7 @@ class LocalPIIPipeline:
         enable_dictionary: bool = True,
         enable_track_b: bool = True,
         verify_signed_manifest: bool = False,
+        require_enabled_models: bool = False,
         public_key_path: Optional[Path] = None,
         ephemeral_dir: Optional[Path] = None,
     ) -> None:
@@ -143,6 +145,7 @@ class LocalPIIPipeline:
         self.dfine: Optional[DFineVisualDetector] = None
         self.e5: Optional[NativeE5SemanticVerifier] = None
         self.ner: Optional[KoElectraONNXNER] = None
+        self.missing_models: list[str] = []
 
         if enable_ocr:
             det_p = self.project_root / "models" / "ocr" / "ch_PP-OCRv5_det_mobile.onnx"
@@ -156,6 +159,8 @@ class LocalPIIPipeline:
                     min_avg_score=float(vis_cfg.get("ocr_min_avg_score_for_no_rotate", 0.65)),
                     min_chars=int(vis_cfg.get("ocr_min_chars_for_no_rotate", 8)),
                 )
+            else:
+                self.missing_models.append("OCR (models/ocr/ch_PP-OCRv5_det_mobile.onnx & korean_PP-OCRv5_rec_mobile.onnx)")
 
         if enable_yunet:
             yunet_p = self.project_root / "models" / "vision" / "face_detection_yunet_2023mar.onnx"
@@ -167,6 +172,8 @@ class LocalPIIPipeline:
                     tile_overlap=float(vis_cfg.get("yunet_tile_overlap", 0.15)),
                     num_threads=min(2, self.num_threads),
                 )
+            else:
+                self.missing_models.append("YuNet FACE (models/vision/face_detection_yunet_2023mar.onnx)")
 
         if enable_dfine:
             dfine_p = self.project_root / "models" / "vision" / "dfine_n_pii.onnx"
@@ -182,6 +189,8 @@ class LocalPIIPipeline:
                     num_threads=self.num_threads,
                     low_memory=True,
                 )
+            else:
+                self.missing_models.append("D-FINE-N Visual PII (models/vision/dfine_n_pii.onnx)")
 
         if enable_e5:
             e5_dir = self.project_root / "models" / "e5"
@@ -200,6 +209,8 @@ class LocalPIIPipeline:
                     num_threads=self.num_threads,
                     low_memory=self.low_memory,
                 )
+            else:
+                self.missing_models.append("E5 Context/Track-B (models/e5/model_int8.onnx & anchors.npy)")
 
         if enable_ner:
             ner_dir = self.project_root / "models" / "ner"
@@ -216,6 +227,18 @@ class LocalPIIPipeline:
                     num_threads=self.num_threads,
                     low_memory=self.low_memory,
                 )
+            else:
+                self.missing_models.append("KoELECTRA NER (models/ner/koelectra_small_int8.onnx & tokenizer.json)")
+
+        if self.missing_models:
+            msg = (
+                "LocalPIIPipeline missing enabled model files (falling back to remaining detectors/rules): "
+                + "; ".join(self.missing_models)
+                + ". Run `python scripts/stage_models.py` to stage models."
+            )
+            if require_enabled_models:
+                raise FileNotFoundError(msg)
+            warnings.warn(msg, RuntimeWarning, stacklevel=2)
 
     def _next_file_id(self) -> str:
         self._file_seq += 1
@@ -298,9 +321,12 @@ class LocalPIIPipeline:
                         elig_ign = False
                     elif nm.entity_type == "PERSON":
                         is_ocr_fb = False
-                        # Hangul-only names require a known Korean surname for auto hard_positive;
-                        # non-surname words (e.g. rare terms like '거북목') route through E5 context!
-                        is_ko_surname = bool(matched) and matched[0] in KOREAN_SURNAMES
+                        # Standard 2-3 char surname+name or 4 char compound-surname names auto hard_positive;
+                        # non-surname words / 4+ char non-compound words route through E5 context (or REVIEW).
+                        is_ko_surname = bool(matched) and (
+                            (len(matched) <= 3 and matched[0] in KOREAN_SURNAMES)
+                            or (len(matched) == 4 and matched.startswith(("남궁", "선우", "제갈", "황보", "사공", "독고", "서문")))
+                        )
                         hard_pos = (nm.confidence >= 0.82) and is_ko_surname
                         elig_ign = not hard_pos
                     elif nm.entity_type == "ADDRESS":

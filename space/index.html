@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KoMask — 한국어 개인정보(PII) 탐지 & 마스킹 브라우저 데모</title>
+  <link rel="stylesheet" href="./styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/onnxruntime-web@1.20.1/dist/ort.min.js"></script>
+</head>
+<body>
+  <div class="container">
+    <header class="hero">
+      <div class="hero-top">
+        <div>
+          <h1>🛡️ KoMask — 한국어 개인정보(PII) 탐지 & 마스킹 데모</h1>
+          <p class="hero-subtitle">
+            서버 없이 <strong>브라우저 내부 WebAssembly(ONNX Runtime Web)</strong>만으로 19종 텍스트 PII와 4종 시각 PII를 즉시 비식별화합니다.
+          </p>
+        </div>
+      </div>
+
+      <div class="badges">
+        <span class="badge badge-privacy">🔒 100% 브라우저 로컬 실행 · 서버 전송 0%</span>
+        <a class="badge" href="https://huggingface.co/collections/chungryeung/komask-korean-pii-detection-suite" target="_blank" rel="noopener">📦 HF Collection</a>
+        <a class="badge" href="https://huggingface.co/chungryeung/korean-pii-koelectra-small-ner-komask" target="_blank" rel="noopener">📝 NER 모델 (14.6 MB)</a>
+        <a class="badge" href="https://huggingface.co/chungryeung/korean-pii-dfine-n-vision-komask" target="_blank" rel="noopener">🖼️ Vision 모델 (15.4 MB)</a>
+        <a class="badge" href="https://github.com/ChungRyeung/korean-pii-redactor-komask" target="_blank" rel="noopener">💻 GitHub 전체 엔진</a>
+        <span class="badge">📄 Apache-2.0 (ChungRyeung 출처 표기 필수)</span>
+      </div>
+
+      <div class="notice-bar">
+        ⚠️ <strong>개인정보 보호 안내</strong>: 이 데모는 방문자 브라우저 내부에서만 실행되어 데이터가 외부 서버로 전송되지 않지만, 안전을 위해 실제 주민번호·계좌번호·신분증 대신 <strong>아래 가상 예시나 임의의 테스트 데이터</strong> 사용을 권장합니다.
+      </div>
+    </header>
+
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" id="tab-ner-btn" data-tab="ner" role="tab" aria-selected="true">
+        📝 텍스트 PII NER (19종 · KoELECTRA-small INT8)
+      </button>
+      <button class="tab-btn" id="tab-vis-btn" data-tab="vision" role="tab" aria-selected="false">
+        🖼️ 시각 PII 4종 마스킹 (도장·서명·신분증·번호판 · D-FINE-N)
+      </button>
+    </nav>
+
+    <!-- TAB 1: TEXT NER -->
+    <section id="panel-ner" class="tab-panel active" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title">
+            <span>한국어 입력 텍스트 (Korean Input)</span>
+            <button id="ner-clear-btn" class="btn btn-sm" type="button">지우기</button>
+          </div>
+          <textarea
+            id="ner-input"
+            class="textarea"
+            placeholder="가상의 한국어 문장을 입력하거나 아래 예시 카드를 클릭해 보세요..."
+          >어제 회의에서 박지훈이 서초동 래미안 102동 504호로 서류를 보냈고 한빛솔루션 김지은 과장이 확인했다.</textarea>
+
+          <div class="controls-row">
+            <div class="control-group">
+              <div class="control-label">
+                <span>최소 신뢰도 (Min Confidence)</span>
+                <strong id="ner-thr-val">0.55</strong>
+              </div>
+              <input id="ner-thr" type="range" min="0.40" max="0.95" step="0.05" value="0.55" />
+            </div>
+            <div>
+              <div class="control-label"><span>마스킹 형식</span></div>
+              <div class="radio-group">
+                <label><input type="radio" name="mask-style" value="[ENTITY_TYPE]" checked /> [유형]</label>
+                <label><input type="radio" name="mask-style" value="***" /> ***</label>
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row">
+            <button id="ner-run-btn" class="btn btn-primary" type="button">텍스트 PII 탐지 및 마스킹 실행</button>
+          </div>
+
+          <div id="ner-status" class="status-box">
+            <span id="ner-status-text">실행 버튼을 누르거나 아래 예시를 클릭하면 14.6 MB ONNX 모델을 1회 다운로드한 뒤 브라우저에서 즉시 탐지합니다.</span>
+            <div id="ner-progress" class="progress-track"><div id="ner-progress-fill" class="progress-fill"></div></div>
+          </div>
+
+          <div class="examples-section">
+            <div class="examples-label">클릭해서 바로 테스트할 수 있는 가상 예시</div>
+            <div id="ner-examples" class="example-chips"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><span>탐지 결과 하이라이트 (Highlighted Entities)</span></div>
+          <div id="ner-highlight" class="highlight-box">탐지 결과가 여기에 색상별로 표시됩니다.</div>
+
+          <div class="card-title" style="margin-top: 14px;">
+            <span>마스킹된 텍스트 (Redacted Output)</span>
+            <button id="ner-copy-btn" class="btn btn-sm" type="button">복사</button>
+          </div>
+          <textarea id="ner-masked" class="textarea readonly" readonly placeholder="마스킹 결과가 여기에 표시됩니다."></textarea>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>유형 (Type)</th>
+                  <th>탐지 텍스트</th>
+                  <th>위치</th>
+                  <th>신뢰도</th>
+                </tr>
+              </thead>
+              <tbody id="ner-table-body">
+                <tr><td colspan="4" class="empty-cell">아직 실행되지 않았습니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: VISUAL PII -->
+    <section id="panel-vision" class="tab-panel" role="tabpanel">
+      <div class="grid-2">
+        <div class="card">
+          <div class="card-title"><span>문서 / 이미지 입력 (가상 이미지 권장)</span></div>
+
+          <div id="vis-dropzone" class="dropzone" tabindex="0">
+            <div class="dropzone-hint">이미지를 드래그하거나 클릭해서 업로드 (Ctrl+V 붙여넣기 지원)</div>
+            <div class="dropzone-sub">JPG / PNG / WebP · 이미지는 서버로 전송되지 않고 브라우저 내에서만 처리됩니다.</div>
+            <input id="vis-file-input" type="file" accept="image/*" hidden />
+          </div>
+
+          <div class="examples-section">
+            <div class="examples-label">가상 샘플 이미지 (클릭 시 즉시 탐지 및 흑색 마스킹)</div>
+            <div class="vis-samples">
+              <button class="sample-card" type="button" data-sample="./examples/sample_stamp.jpg">
+                <img src="./examples/sample_stamp.jpg" alt="가상 도장 샘플" loading="lazy" />
+                <span>🔴 도장 (STAMP)</span>
+              </button>
+              <button class="sample-card" type="button" data-sample="./examples/sample_signature.jpg">
+                <img src="./examples/sample_signature.jpg" alt="가상 서명 샘플" loading="lazy" />
+                <span>🔵 서명 (SIGNATURE)</span>
+              </button>
+              <button class="sample-card" type="button" data-sample="./examples/sample_id_card.jpg">
+                <img src="./examples/sample_id_card.jpg" alt="가상 신분증 샘플" loading="lazy" />
+                <span>🟣 신분증 (ID_CARD)</span>
+              </button>
+              <button class="sample-card" type="button" data-sample="./examples/sample_license_plate.jpg">
+                <img src="./examples/sample_license_plate.jpg" alt="가상 번호판 샘플" loading="lazy" />
+                <span>🟢 번호판 (PLATE)</span>
+              </button>
+            </div>
+          </div>
+
+          <details class="accordion">
+            <summary>클래스별 임계치 및 마스킹 여백 설정</summary>
+            <div class="slider-grid">
+              <div>
+                <div class="control-label"><span>STAMP (도장)</span><strong id="thr-stamp-val">0.48</strong></div>
+                <input id="thr-stamp" type="range" min="0.25" max="0.90" step="0.02" value="0.48" />
+              </div>
+              <div>
+                <div class="control-label"><span>SIGNATURE (서명)</span><strong id="thr-sig-val">0.48</strong></div>
+                <input id="thr-sig" type="range" min="0.25" max="0.90" step="0.02" value="0.48" />
+              </div>
+              <div>
+                <div class="control-label"><span>ID_CARD (신분증)</span><strong id="thr-id-val">0.50</strong></div>
+                <input id="thr-id" type="range" min="0.25" max="0.90" step="0.02" value="0.50" />
+              </div>
+              <div>
+                <div class="control-label"><span>LICENSE_PLATE (번호판)</span><strong id="thr-plate-val">0.45</strong></div>
+                <input id="thr-plate" type="range" min="0.25" max="0.90" step="0.02" value="0.45" />
+              </div>
+              <div style="grid-column: 1 / -1;">
+                <div class="control-label"><span>흑색 마스킹 여백 (Padding px)</span><strong id="vis-pad-val">6 px</strong></div>
+                <input id="vis-pad" type="range" min="0" max="20" step="1" value="6" />
+              </div>
+            </div>
+          </details>
+
+          <div class="btn-row">
+            <button id="vis-run-btn" class="btn btn-primary" type="button">시각 PII 탐지 및 흑색 마스킹 실행</button>
+            <button id="vis-download-btn" class="btn" type="button" disabled>마스킹 이미지 PNG 저장</button>
+          </div>
+
+          <div id="vis-status" class="status-box">
+            <span id="vis-status-text">위 가상 샘플 중 하나를 클릭하거나 이미지를 업로드해 보세요. (최초 1회 15.4 MB ONNX 모델 다운로드)</span>
+            <div id="vis-progress" class="progress-track"><div id="vis-progress-fill" class="progress-fill"></div></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="canvas-pair">
+            <div class="canvas-box">
+              <div class="canvas-box-header"><span>탐지 박스 미리보기</span></div>
+              <div class="canvas-stage">
+                <canvas id="vis-preview-canvas" width="400" height="260"></canvas>
+              </div>
+            </div>
+            <div class="canvas-box">
+              <div class="canvas-box-header"><span>흑색 마스킹 결과 (Redacted)</span></div>
+              <div class="canvas-stage">
+                <canvas id="vis-masked-canvas" width="400" height="260"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>클래스 (Class)</th>
+                  <th>신뢰도</th>
+                  <th>좌표 (x1, y1) ~ (x2, y2)</th>
+                </tr>
+              </thead>
+              <tbody id="vis-table-body">
+                <tr><td colspan="3" class="empty-cell">아직 실행되지 않았습니다.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <strong>주의 및 한계 (Limitations)</strong>: KoMask 모델 2종은 실제 개인정보 보호와 상업용 Apache-2.0 라이선스 청정성을 위해 <strong>100% 클린룸 합성 데이터</strong>로 학습되었습니다.
+      복잡한 실사 환경·특수 문서에 운영 적용하기 전에는 자체 검증 데이터셋으로 성능을 확인하고 규칙 엔진·수동 검수를 병행하시길 권장합니다.
+      · 전체 PDF/OCR/CLI 파이프라인은 <a href="https://github.com/ChungRyeung/korean-pii-redactor-komask" target="_blank" rel="noopener">GitHub (ChungRyeung/korean-pii-redactor-komask)</a>에서 확인할 수 있습니다.
+    </footer>
+  </div>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

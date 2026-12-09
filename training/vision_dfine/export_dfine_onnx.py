@@ -98,6 +98,25 @@ def main() -> int:
             dynamo=False,
         )
 
+    # Fold constant FP64 position_embedding/anchor subgraphs into pure FP32/INT64 standard ONNX
+    # so the exported model also runs cleanly in browser onnxruntime-web WASM.
+    import onnx
+    import onnxruntime as ort
+
+    tmp_opt = onnx_path.with_suffix(".basic.onnx")
+    opt_sess = ort.SessionOptions()
+    opt_sess.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_BASIC
+    opt_sess.optimized_model_filepath = str(tmp_opt)
+    ort.InferenceSession(str(onnx_path), sess_options=opt_sess, providers=["CPUExecutionProvider"])
+    m_opt = onnx.load(str(tmp_opt))
+    del m_opt.opset_import[:]
+    op_imp = m_opt.opset_import.add()
+    op_imp.domain = ""
+    op_imp.version = 17
+    onnx.checker.check_model(m_opt)
+    onnx.save(m_opt, str(onnx_path))
+    tmp_opt.unlink(missing_ok=True)
+
     shutil.copy2(args.checkpoint_dir / "label_map.json", label_map_path)
     print(f"[EXPORT] Staged {onnx_path} ({onnx_path.stat().st_size / 1e6:.2f} MB)")
 

@@ -4,7 +4,12 @@ from __future__ import annotations
 
 import argparse
 import json
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from core.orchestrator.pipeline import LocalPIIPipeline
 
@@ -19,15 +24,23 @@ def main() -> int:
     parser.add_argument("--audit-out", type=Path, default=None, help="Path to write zero-PII audit_report.json")
     parser.add_argument("--auto-redact-reviews", action="store_true", help="Auto-approve REVIEW items as REDACT (benchmark/CLI batch)")
     parser.add_argument("--verify-manifest", action="store_true", help="Require Ed25519 signed manifest check")
+    parser.add_argument("--require-models", action="store_true", help="Fail fast if any enabled ONNX model (NER/D-FINE/OCR/YuNet/E5) is missing")
     args = parser.parse_args()
 
-    root = Path(__file__).resolve().parents[2]
     pipe = LocalPIIPipeline(
-        project_root=root,
+        project_root=ROOT,
         execution_mode=args.mode,
         num_threads=args.threads,
         verify_signed_manifest=args.verify_manifest,
+        require_enabled_models=args.require_models,
     )
+    if pipe.missing_models:
+        print(
+            "[WARN] Some enabled models are missing and running in degraded/fallback mode:\n"
+            + "\n".join(f"  - {item}" for item in pipe.missing_models)
+            + "\n  Run `python scripts/stage_models.py` to download OCR/YuNet/KoMask NER/D-FINE-N models.",
+            file=sys.stderr,
+        )
 
     inputs = [args.input] if args.input.is_file() else sorted(
         p for p in args.input.rglob("*") if p.is_file() and p.suffix.lower() in {".pdf", ".jpg", ".jpeg", ".png", ".tif", ".tiff"}

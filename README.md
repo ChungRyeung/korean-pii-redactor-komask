@@ -63,11 +63,11 @@ flowchart LR
 python -m venv venv_deploy
 .\venv_deploy\Scripts\pip.exe install -r requirements-deploy.txt -r requirements-dev.txt
 
-# 기본 ONNX 모델 스테이징 및 Ed25519 매니페스트 서명 (자세한 경로는 models/README.md 참조)
+# OCR·YuNet·KoMask NER(14.6MB)·D-FINE-N(14.6MB) ONNX 자동 다운로드 및 Ed25519 매니페스트 서명
 .\venv_deploy\Scripts\python.exe scripts\stage_models.py
 
-# 단일 파일 또는 폴더 일괄 비식별화 실행
-.\venv_deploy\Scripts\python.exe apps\cli\main.py sample.pdf -o .\masked_out --profile STANDARD --verify-manifest --audit-out .\masked_out\audit_report.json
+# 단일 파일 또는 폴더 일괄 비식별화 실행 (권장: -m 모듈 실행; 직접 스크립트 실행도 지원)
+.\venv_deploy\Scripts\python.exe -m apps.cli.main sample.pdf -o .\masked_out --profile STANDARD --verify-manifest --audit-out .\masked_out\audit_report.json
 
 # 단위·통합 테스트 및 라이선스/CPU-Only 게이트 검증
 .\venv_deploy\Scripts\python.exe -m pytest -v tests\

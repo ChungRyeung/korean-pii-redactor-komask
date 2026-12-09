@@ -35,10 +35,19 @@ OCR_REC_URL = "https://www.modelscope.cn/models/RapidAI/RapidOCR/resolve/v3.10.0
 OCR_REC_SHA256 = "cd6e2ea50f6943ca7271eb8c56a877a5a90720b7047fe9c41a2e541a25773c9b"
 YUNET_URL = "https://media.githubusercontent.com/media/opencv/opencv_zoo/main/models/face_detection_yunet/face_detection_yunet_2023mar.onnx"
 
+KOMASK_NER_BASE = "https://huggingface.co/chungryeung/korean-pii-koelectra-small-ner-komask/resolve/main"
+KOMASK_VIS_BASE = "https://huggingface.co/chungryeung/korean-pii-dfine-n-vision-komask/resolve/main"
 
-def _download_file(url: str, dest: Path, expected_sha256: str | None = None) -> None:
+
+def _download_file(
+    url: str,
+    dest: Path,
+    expected_sha256: str | None = None,
+    *,
+    min_bytes: int = 10_000,
+) -> None:
     dest.parent.mkdir(parents=True, exist_ok=True)
-    if dest.is_file() and dest.stat().st_size > 10_000:
+    if dest.is_file() and dest.stat().st_size >= min_bytes:
         if expected_sha256 is None or sha256_file(dest) == expected_sha256:
             print(f"[SKIP] Already staged: {dest.relative_to(ROOT)} ({dest.stat().st_size / 1e6:.2f} MB)")
             return
@@ -189,14 +198,21 @@ def sign_all_staged_resources() -> None:
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Stage native models & sign Ed25519 manifest")
+    parser = argparse.ArgumentParser(description="Stage KoMask ONNX models (OCR, YuNet, NER, D-FINE-N) & sign Ed25519 manifest")
     parser.add_argument("--skip-download", action="store_true", help="Only rebuild anchors & sign manifest")
+    parser.add_argument("--skip-komask-hf", action="store_true", help="Skip downloading KoMask NER & D-FINE-N ONNX models from Hugging Face")
     args = parser.parse_args()
 
     if not args.skip_download:
         _download_file(OCR_DET_URL, ROOT / "models" / "ocr" / "ch_PP-OCRv5_det_mobile.onnx")
         _download_file(OCR_REC_URL, ROOT / "models" / "ocr" / "korean_PP-OCRv5_rec_mobile.onnx", expected_sha256=OCR_REC_SHA256)
         _download_file(YUNET_URL, ROOT / "models" / "vision" / "face_detection_yunet_2023mar.onnx")
+        if not args.skip_komask_hf:
+            _download_file(f"{KOMASK_NER_BASE}/onnx/model_int8.onnx", ROOT / "models" / "ner" / "koelectra_small_int8.onnx")
+            _download_file(f"{KOMASK_NER_BASE}/tokenizer.json", ROOT / "models" / "ner" / "tokenizer.json")
+            _download_file(f"{KOMASK_NER_BASE}/label_map.json", ROOT / "models" / "ner" / "label_map.json", min_bytes=32)
+            _download_file(f"{KOMASK_VIS_BASE}/onnx/model.onnx", ROOT / "models" / "vision" / "dfine_n_pii.onnx")
+            _download_file(f"{KOMASK_VIS_BASE}/label_map.json", ROOT / "models" / "vision" / "dfine_label_map.json", min_bytes=32)
 
     build_e5_anchors(ROOT / "models" / "e5")
     sign_all_staged_resources()

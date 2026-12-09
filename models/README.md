@@ -26,16 +26,13 @@ models/
 
 ## How to Populate
 
-1. **Stage base native models (RapidOCR + YuNet + E5 anchors + Ed25519 manifest)**:
+1. **One-step staging (RapidOCR + YuNet + KoMask NER + KoMask D-FINE-N + Ed25519 manifest)**:
    ```bash
-   python scripts/export_e5_onnx.py         # Run in venv_train
-   python scripts/stage_models.py           # Run in venv_deploy
+   python scripts/stage_models.py           # Downloads OCR, YuNet, and KoMask NER/D-FINE-N from Hugging Face
    ```
-2. **Stage fine-tuned NER & D-FINE-N models**:
-   - Either train locally using `training/ner/` and `training/vision_dfine/`, or download the pre-exported ONNX files from Hugging Face Hub:
-     - NER: `https://huggingface.co/chungryeung/korean-pii-koelectra-small-ner-komask` → `onnx/model_int8.onnx`, `tokenizer.json`, `label_map.json` into `models/ner/` (`koelectra_small_int8.onnx`)
-     - Visual 4-Class: `https://huggingface.co/chungryeung/korean-pii-dfine-n-vision-komask` → `onnx/model.onnx`, `label_map.json` into `models/vision/` (`dfine_n_pii.onnx`, `dfine_label_map.json`)
-3. **Re-sign Ed25519 manifest**:
+2. **Optional E5 context / Track-B semantic verifier (`models/e5/`)**:
    ```bash
+   python scripts/export_e5_onnx.py         # Run in venv_train (optional)
    python scripts/stage_models.py --skip-download
    ```
+   *(If any enabled model is missing, `LocalPIIPipeline` and `apps.cli.main` now emit an explicit warning instead of falling back silently. Pass `--require-models` to fail fast when a model is absent.)*
